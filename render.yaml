@@ -1,0 +1,21 @@
+# Render Blueprint. In Render: New > Blueprint, then pick the repo holding this file.
+services:
+  - type: web
+    name: doshsense-deals-api
+    runtime: python
+    plan: free # fine for testing; it sleeps when idle, so use a paid plan for real users
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DOSH_API_KEY # for testing and server-to-server calls only, never in the app
+        generateValue: true
+      - key: DEALS_SOURCE
+        value: gotcashback
+      # Fill these in so the app can call this API with the user's DoshSense login.
+      - key: AUTH_JWKS_URL
+        sync: false
+      - key: AUTH_ISSUER
+        sync: false
+      - key: AUTH_AUDIENCE
+        sync: false
